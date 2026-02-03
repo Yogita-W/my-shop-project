@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-6e#o)y585ev7x2l)5jn2(4t2kjdese9vu-wn11l#%$k^+3xa9_
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -141,3 +141,6 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.DjangoModelPermissionsOrAnonReadOnly'
     ]
 }
+
+
+

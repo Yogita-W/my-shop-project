@@ -5,6 +5,10 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import Product
+import razorpay
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+
 
 # --- Traditional Django Views (MVT) ---
 
@@ -92,3 +96,40 @@ class ProductListAPI(generics.ListAPIView):
     """
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
+
+def checkout(request):
+    cart = request.session.get('cart', {})
+    total_price = 0
+
+    for product_id, quantity in cart.items():
+        product = Product.objects.get(id=product_id)
+        total_price += product.price * quantity
+
+    amount_in_paise = int(total_price * 100)
+
+    client = razorpay.Client(auth=(
+        settings.RAZORPAY_KEY_ID,
+        settings.RAZORPAY_KEY_SECRET
+    ))
+
+    order = client.order.create({
+        "amount": amount_in_paise,
+        "currency": "INR",
+        "payment_capture": 1
+    })
+
+    return render(request, "checkout.html", {
+        "order": order,
+        "razorpay_key": settings.RAZORPAY_KEY_ID,
+        "total_price": total_price
+    })
+
+@csrf_exempt
+def payment_success(request):
+    # Clear cart after successful payment
+    if 'cart' in request.session:
+        del request.session['cart']
+
+    messages.success(request, "Payment Successful!")
+    return render(request, 'payment_success.html')
+
